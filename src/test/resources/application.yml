@@ -1,0 +1,41 @@
+# Test configuration. Datasource and Redis are supplied by Testcontainers via
+# @DynamicPropertySource in AbstractIntegrationTest. Rate limiting and webhook
+# delivery are OFF by default so test classes don't interfere with each other
+# (shared Redis counter / background poller); individual tests opt in via
+# @TestPropertySource.
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  processor:
+    decline-amount-minor: -1
+  rate-limit:
+    enabled: false
+    requests-per-window: 100
+    window-seconds: 60
+  webhook:
+    enabled: false
+    poll-interval-ms: 600000
+    max-attempts: 6
+    base-backoff-seconds: 5
+    max-backoff-seconds: 3600
+    batch-size: 50
+    lease-seconds: 60
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+    hmac-secret: test-webhook-secret
+
+logging:
+  level:
+    root: WARN
+    com.reliablepayments: INFO

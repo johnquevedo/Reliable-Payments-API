@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: reliable-payments-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payments}
+    username: ${DB_USERNAME:payments}
+    password: ${DB_PASSWORD:payments}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  processor:
+    decline-amount-minor: ${PROCESSOR_DECLINE_AMOUNT_MINOR:-1}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    requests-per-window: ${RATE_LIMIT_REQUESTS:100}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+  webhook:
+    enabled: ${WEBHOOK_ENABLED:true}
+    poll-interval-ms: ${WEBHOOK_POLL_INTERVAL_MS:2000}
+    max-attempts: ${WEBHOOK_MAX_ATTEMPTS:6}
+    base-backoff-seconds: ${WEBHOOK_BASE_BACKOFF_SECONDS:5}
+    max-backoff-seconds: ${WEBHOOK_MAX_BACKOFF_SECONDS:3600}
+    batch-size: ${WEBHOOK_BATCH_SIZE:50}
+    lease-seconds: ${WEBHOOK_LEASE_SECONDS:60}
+    connect-timeout-ms: ${WEBHOOK_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${WEBHOOK_READ_TIMEOUT_MS:5000}
+    hmac-secret: ${APP_WEBHOOK_HMAC_SECRET:dev-webhook-secret-change-me}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.reliablepayments: INFO
